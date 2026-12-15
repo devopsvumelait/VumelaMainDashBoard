@@ -1,0 +1,57 @@
+﻿
+# ==========================================
+# SENSITIVE CONFIGURATION FILES
+# ==========================================
+
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.json
+
+# User secrets
+secrets.json
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# DATABASE FILES
+# ==========================================
+
+*.mdf
+*.ldf
+*.sqlite
+*.db
+
+# ==========================================
+# BUILD OUTPUT
+# ==========================================
+
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+# ==========================================
+# VISUAL STUDIO
+# ==========================================
+
+.vs/
+*.user
+*.suo
+*.cache
+
+# ==========================================
+# LOG FILES
+# ==========================================
+
+*.log
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+
+Temp/
+tmp/
