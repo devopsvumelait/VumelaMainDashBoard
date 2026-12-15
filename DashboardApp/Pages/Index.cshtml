@@ -1,0 +1,202 @@
+﻿@page
+@model DashboardApp.Pages.IndexModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-container">
+
+    <!-- PAGE HEADER -->
+    <div class="dashboard-header">
+
+        <div>
+            <h3>Systems Dashboard</h3>
+
+            <p class="text-muted mb-0 small">
+                Welcome, @Model.CurrentUserName - Your central systems portal
+            </p>
+
+            <small class="text-muted">
+                Role: @Model.CurrentUserRole
+            </small>
+        </div>
+
+        <span class="dashboard-count">
+            <i class="bi bi-grid me-1"></i>
+
+            @Model.AccessibleSystems.Count
+            Accessible @(Model.AccessibleSystems.Count == 1 ? "System" : "Systems")
+        </span>
+
+    </div>
+
+
+    <!-- ACCESS MESSAGE -->
+    @if (!string.IsNullOrWhiteSpace(Model.AccessMessage))
+    {
+        <div class="alert alert-info shadow-sm mb-3">
+            <i class="bi bi-info-circle me-2"></i>
+            @Model.AccessMessage
+        </div>
+    }
+
+
+    <!-- AVAILABLE SYSTEMS -->
+    <div class="dashboard-card">
+
+        <div class="dashboard-card-header">
+
+            <h5>
+                <i class="bi bi-grid-3x3-gap me-2"></i>
+                Available Systems
+            </h5>
+
+        </div>
+
+        <div class="dashboard-card-body">
+
+            @if (!Model.AccessibleSystems.Any())
+            {
+                <div class="empty-state">
+
+                    <i class="bi bi-inbox"></i>
+
+                    <h6>No systems available</h6>
+
+                    <p>
+                        Your account has not been assigned any accessible systems.
+                        Please contact your administrator.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="dashboard-table">
+
+                        <thead>
+                            <tr>
+                                <th>SYSTEM</th>
+                                <th>DEPARTMENT</th>
+                                <th>DESCRIPTION</th>
+                                <th>STATUS</th>
+                                <th class="text-end">ACTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var system in Model.AccessibleSystems)
+                            {
+                                var icon = system.Department switch
+                                {
+                                    "Finance" => "bi-cart4",
+                                    "Networks" => "bi-headset",
+                                    "Operations" => "bi-gear",
+                                    "HR" => "bi-people",
+                                    _ => "bi-grid"
+                                };
+
+                                var isLocal =
+                                    !string.IsNullOrWhiteSpace(system.AppUrl) &&
+                                    system.AppUrl.Contains(
+                                        "localhost",
+                                        StringComparison.OrdinalIgnoreCase
+                                    );
+
+                                <tr>
+
+                                    <!-- SYSTEM -->
+                                    <td>
+
+                                        <div class="system-name">
+
+                                            <div class="system-icon">
+                                                <i class="bi @icon"></i>
+                                            </div>
+
+                                            <strong>@system.Name</strong>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- DEPARTMENT -->
+                                    <td>
+
+                                        <span class="department-label">
+                                            @system.Department
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- DESCRIPTION -->
+                                    <td>
+
+                                        <span class="system-description">
+                                            @system.Description
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- STATUS -->
+                                    <td>
+
+                                        <span class="status-badge @(isLocal ? "status-local" : "status-online")">
+
+                                            <i class="bi @(isLocal ? "bi-code-slash" : "bi-check-circle")"></i>
+
+                                            @(isLocal ? "Local Development" : "Online")
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- ACTION -->
+                                    <td class="text-end">
+
+                                        @if (!string.IsNullOrWhiteSpace(system.AppUrl))
+                                        {
+                                            <a href="@system.AppUrl"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="action-button">
+
+                                                <i class="bi bi-box-arrow-up-right"></i>
+
+                                                Open System
+
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                Unavailable
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+
+  

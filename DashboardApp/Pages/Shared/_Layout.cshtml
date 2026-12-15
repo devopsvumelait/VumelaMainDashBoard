@@ -1,0 +1,565 @@
+﻿@using System.Security.Claims
+@using DashboardApp.Data
+@using Microsoft.EntityFrameworkCore
+@inject PortalDbContext Db
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="theme-color" content="#212529" />
+
+    <title>@ViewData["Title"] - Vumela Dashboard</title>
+
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+</head>
+
+
+<body>
+
+    @{
+        var currentPage = ViewContext.RouteData.Values["page"]?.ToString()
+                          ?? string.Empty;
+
+        var isAdminPage = currentPage.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase);
+
+        var authenticated = User.Identity?.IsAuthenticated == true;
+
+        var displayName = User.FindFirst("FullName")?.Value
+                          ?? User.Identity?.Name
+                          ?? "Guest";
+
+        var roleName = User.FindFirstValue(ClaimTypes.Role)
+                       ?? User.Claims.FirstOrDefault(c => c.Type == "role")?.Value
+                       ?? string.Empty;
+
+        var isAdmin = authenticated &&
+                      (User.IsInRole("Admin") ||
+                       roleName.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+                       roleName.Equals("Administrator", StringComparison.OrdinalIgnoreCase));
+
+        // Get the logged-in user's ID from their authentication claims.
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var accessibleSystems = new List<DashboardApp.Models.SystemApp>();
+
+        if (authenticated && !isAdminPage)
+        {
+            if (isAdmin)
+            {
+                accessibleSystems = await Db.Systems
+                    .AsNoTracking()
+                    .OrderBy(s => s.Department)
+                    .ThenBy(s => s.Name)
+                    .ToListAsync();
+            }
+            else if (int.TryParse(userIdClaim, out var userId))
+            {
+                accessibleSystems = await Db.UserSystemAccess
+                    .AsNoTracking()
+                    .Where(x => x.UserId == userId)
+                    .Include(x => x.System)
+                    .Select(x => x.System)
+                    .Where(s => s != null)
+                    .Select(s => s!)
+                    .OrderBy(s => s.Department)
+                    .ThenBy(s => s.Name)
+                    .ToListAsync();
+            }
+        }
+
+        // Select an icon based on the system's department.
+        string GetSystemIcon(string department)
+        {
+            return department?.ToLower() switch
+            {
+                "finance" => "bi-cart4",
+                "procurement" => "bi-cart4",
+                "networks" => "bi-diagram-3",
+                "operations" => "bi-gear",
+                "hr" => "bi-people",
+                "human resources" => "bi-people",
+                "it" => "bi-pc-display",
+                "technology" => "bi-pc-display",
+                _ => "bi-grid"
+            };
+        }
+    }
+
+
+    <!-- =====================================
+         TOP NAVIGATION
+    ====================================== -->
+
+    <header class="top-navbar">
+
+        <div class="navbar-left">
+
+            @if (authenticated)
+            {
+                <button class="mobile-menu-button d-lg-none"
+                        type="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileSidebar">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+            }
+
+            <a asp-page="/Index" class="brand">
+
+                <img src="~/images/Vumela_logo_white.png"
+                     alt="Vumela IT Services"
+                     class="vumela-logo" />
+
+            </a>
+
+        </div>
+
+
+        <div class="navbar-right">
+
+            @if (authenticated)
+            {
+                @if (isAdmin)
+                {
+                    <a asp-page="/Admin/Index"
+                       class="admin-link">
+
+                        <i class="bi bi-shield-lock"></i>
+                        Admin
+
+                    </a>
+                }
+
+                <div class="dropdown">
+
+                    <button class="profile-button dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+                        <i class="bi bi-person-circle"></i>
+
+                        <span>@displayName</span>
+
+                    </button>
+
+
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+
+                        <li>
+
+                            <span class="dropdown-item-text small text-muted">
+                                Signed in as @displayName
+                            </span>
+
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+
+                        <li>
+
+                            <form method="post"
+                                  asp-page="/Account/Logout">
+
+                                <button type="submit"
+                                        class="dropdown-item logout-button">
+
+                                    <i class="bi bi-box-arrow-right me-2"></i>
+
+                                    Logout
+
+                                </button>
+
+                            </form>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+            }
+
+        </div>
+
+    </header>
+
+
+    @if (authenticated)
+    {
+
+        <div class="app-layout">
+
+
+            <!-- =====================================
+                 DESKTOP SIDEBAR
+            ====================================== -->
+
+            <div class="sidebar-shell d-none d-lg-flex"
+                 id="sidebarShell">
+
+
+                <aside class="sidebar"
+                       id="desktopSidebar">
+
+
+                    @if (!isAdminPage)
+                    {
+                        <!-- MODULES -->
+
+                        <div class="sidebar-heading">
+                            MODULES
+                        </div>
+
+
+                        @if (accessibleSystems.Any())
+                        {
+                            @foreach (var system in accessibleSystems)
+                            {
+                                <a href="@system.AppUrl"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="module-button">
+
+                                    <i class="bi @GetSystemIcon(system.Department)"></i>
+
+                                    <span>@system.Name</span>
+
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted small px-3 py-2">
+
+                                <i class="bi bi-info-circle me-1"></i>
+
+                                No systems assigned.
+
+                            </div>
+                        }
+
+
+                        <!-- DIVIDER -->
+
+                        <hr class="sidebar-divider" />
+                    }
+
+
+                    <!-- PORTAL MENU -->
+
+                    <div class="sidebar-subheading">
+                        PORTAL MENU
+                    </div>
+
+
+                    @if (!isAdminPage)
+                    {
+                        <a asp-page="/Index"
+                           class="sidebar-menu-link @(currentPage == "/Index" ? "active" : "")">
+
+                            <i class="bi bi-grid-3x3-gap"></i>
+
+                            <span>Dashboard</span>
+
+                        </a>
+                    }
+
+
+                    @if (isAdmin)
+                    {
+
+                        <a asp-page="/Admin/Index"
+                           class="sidebar-menu-link @(currentPage == "/Admin/Index" ? "active" : "")">
+
+                            <i class="bi bi-shield-lock"></i>
+
+                            <span>Administration</span>
+
+                        </a>
+
+                    }
+
+
+                    <div class="sidebar-footer">
+                        Vumela Systems Portal
+                    </div>
+
+
+                </aside>
+
+
+                <!-- SIDEBAR COLLAPSE BUTTON -->
+
+                <button type="button"
+                        class="sidebar-toggle"
+                        id="sidebarToggleBtn"
+                        title="Toggle sidebar">
+
+                    <span class="three-lines">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                    </span>
+
+                </button>
+
+
+            </div>
+
+
+
+            <!-- =====================================
+                 MOBILE SIDEBAR
+            ====================================== -->
+
+            <div class="offcanvas offcanvas-start mobile-sidebar d-lg-none"
+                 tabindex="-1"
+                 id="mobileSidebar">
+
+
+                <div class="offcanvas-header">
+
+                    <h5 class="offcanvas-title text-info fw-bold">
+                        VUMELA MODULES
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="offcanvas">
+                    </button>
+
+                </div>
+
+
+                <div class="offcanvas-body">
+
+
+                    @if (!isAdminPage)
+                    {
+                        <div class="sidebar-heading">
+                            MODULES
+                        </div>
+
+
+                        @if (accessibleSystems.Any())
+                        {
+                            @foreach (var system in accessibleSystems)
+                            {
+                                <a href="@system.AppUrl"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="module-button">
+
+                                    <i class="bi @GetSystemIcon(system.Department)"></i>
+
+                                    <span>@system.Name</span>
+
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted small px-3 py-2">
+
+                                <i class="bi bi-info-circle me-1"></i>
+
+                                No systems assigned.
+
+                            </div>
+                        }
+
+
+                        <hr class="sidebar-divider" />
+                    }
+
+
+                    <div class="sidebar-subheading">
+                        PORTAL MENU
+                    </div>
+
+
+                    @if (!isAdminPage)
+                    {
+                        <a asp-page="/Index"
+                           class="sidebar-menu-link @(currentPage == "/Index" ? "active" : "")">
+
+                            <i class="bi bi-grid-3x3-gap"></i>
+
+                            <span>Dashboard</span>
+
+                        </a>
+                    }
+
+
+                    @if (isAdmin)
+                    {
+
+                        <a asp-page="/Admin/Index"
+                           class="sidebar-menu-link @(currentPage == "/Admin/Index" ? "active" : "")">
+
+                            <i class="bi bi-shield-lock"></i>
+
+                            <span>Administration</span>
+
+                        </a>
+
+                    }
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 MAIN CONTENT
+            ====================================== -->
+
+            <main class="main-content">
+
+                @RenderBody()
+
+            </main>
+
+
+        </div>
+
+
+
+        <!-- =====================================
+             FOOTER
+        ====================================== -->
+
+        <footer class="dashboard-footer">
+
+            <div class="footer-content">
+
+                <span>
+                    &copy; @DateTime.Now.Year Vumela Dashboard
+                </span>
+
+                <a asp-page="/Privacy">
+                    Privacy
+                </a>
+
+            </div>
+
+        </footer>
+
+    }
+    else
+    {
+
+        <main class="login-content">
+
+            @RenderBody()
+
+        </main>
+
+    }
+
+
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+
+    <script>
+
+            // Sidebar collapse
+
+            (function () {
+
+                const sidebarShell = document.getElementById("sidebarShell");
+
+                const toggleButton = document.getElementById("sidebarToggleBtn");
+
+                if (!sidebarShell || !toggleButton) return;
+
+                const storageKey = "vumela_dashboard_sidebar_collapsed";
+
+                if (localStorage.getItem(storageKey) === "true") {
+
+                    sidebarShell.classList.add("collapsed");
+
+                }
+
+                toggleButton.addEventListener("click", function () {
+
+                    sidebarShell.classList.toggle("collapsed");
+
+                    localStorage.setItem(
+                        storageKey,
+                        sidebarShell.classList.contains("collapsed")
+                    );
+
+                });
+
+            })();
+
+
+            // Prevent repeated form submissions
+
+            document.addEventListener("submit", function (e) {
+
+                if (e.defaultPrevented) return;
+
+                const submitButton = e.submitter;
+
+                if (submitButton && submitButton.type === "submit") {
+
+                    setTimeout(() => {
+
+                        submitButton.disabled = true;
+
+                        submitButton.innerHTML =
+                            '<span class="spinner-border spinner-border-sm me-2"></span> Processing...';
+
+                    }, 0);
+
+                }
+
+            });
+
+    </script>
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

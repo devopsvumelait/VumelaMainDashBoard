@@ -1,0 +1,748 @@
+/* =========================================
+   GENERAL
+========================================= */
+
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+:root {
+    --vumela-dark: #212529;
+    --vumela-dark-hover: #343a40;
+    --vumela-cyan: #0dcaf0;
+    --vumela-blue: #0d6efd;
+    --vumela-background: #f5f7fa;
+    --vumela-border: #dee2e6;
+    --vumela-muted: #6c757d;
+}
+
+body {
+    margin: 0;
+    background: var(--vumela-background);
+    color: #212529;
+    font-family: Arial, Helvetica, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.btn:focus,
+.btn:active:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+
+/* =========================================
+   TOP NAVIGATION
+========================================= */
+
+.top-navbar {
+    height: 61px;
+    min-height: 61px;
+    background: var(--vumela-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    color: white;
+    border-bottom: 1px solid #495057;
+    flex-shrink: 0;
+    z-index: 1050;
+}
+
+.navbar-left,
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+}
+
+.vumela-logo {
+    width: 145px;
+    max-height: 45px;
+    object-fit: contain;
+}
+
+.profile-button {
+    background: transparent;
+    border: 0;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+    .profile-button:hover {
+        color: var(--vumela-cyan);
+    }
+
+    .profile-button i {
+        font-size: 23px;
+    }
+
+.admin-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .admin-link:hover {
+        color: var(--vumela-cyan);
+    }
+
+.user-dropdown {
+    min-width: 210px;
+    background: #212529;
+    border: 1px solid #495057;
+    padding: 8px;
+}
+
+    .user-dropdown .dropdown-item {
+        color: #dee2e6;
+        border-radius: 4px;
+    }
+
+        .user-dropdown .dropdown-item:hover {
+            background: #343a40;
+            color: white;
+        }
+
+.logout-button {
+    color: #dc3545 !important;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   MAIN APPLICATION LAYOUT
+========================================= */
+
+.app-layout {
+    display: flex;
+    flex: 1;
+    min-height: calc(100vh - 61px);
+}
+
+
+/* =========================================
+   SIDEBAR SHELL
+========================================= */
+
+.sidebar-shell {
+    display: flex;
+    flex-shrink: 0;
+    position: relative;
+    min-height: 100%;
+    background: var(--vumela-dark);
+}
+
+.sidebar {
+    background: var(--vumela-dark);
+    color: white;
+    width: 300px;
+    min-width: 300px;
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width .25s ease, min-width .25s ease, padding .25s ease, opacity .2s ease;
+}
+
+.sidebar-shell.collapsed .sidebar {
+    width: 0;
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+
+/* =========================================
+   SIDEBAR HEADINGS
+========================================= */
+
+.sidebar-heading {
+    color: var(--vumela-cyan);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    padding: 0 0;
+    margin: 3px 0 12px;
+}
+
+.sidebar-subheading {
+    color: #6c757d;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    margin: 18px 0 12px;
+}
+
+.sidebar-divider {
+    border-color: #495057;
+    opacity: .7;
+    margin: 10px 0;
+}
+
+
+/* =========================================
+   MODULE BUTTONS
+========================================= */
+
+.module-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 9px;
+    border-radius: 8px;
+    border: 1px solid #6c757d;
+    background: transparent;
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all .2s ease;
+}
+
+    .module-button i {
+        font-size: 19px;
+    }
+
+    .module-button:hover {
+        background: #343a40;
+        color: var(--vumela-cyan);
+        border-color: var(--vumela-cyan);
+    }
+
+    .module-button.active {
+        background: var(--vumela-cyan);
+        color: #073b4c;
+        border-color: var(--vumela-cyan);
+    }
+
+        .module-button.active:hover {
+            background: #31d2f2;
+            color: #073b4c;
+        }
+
+
+/* =========================================
+   SIDEBAR MENU
+========================================= */
+
+.sidebar-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 15px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    color: #0d6efd;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all .2s ease;
+}
+
+    .sidebar-menu-link i {
+        font-size: 18px;
+    }
+
+    .sidebar-menu-link:hover {
+        background: #343a40;
+        color: var(--vumela-cyan);
+    }
+
+    .sidebar-menu-link.active {
+        background: #343a40;
+        color: var(--vumela-cyan);
+        font-weight: 700;
+    }
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 15px 10px 5px;
+    border-top: 1px solid #495057;
+    color: #6c757d;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+
+/* =========================================
+   SIDEBAR TOGGLE
+========================================= */
+
+.sidebar-toggle {
+    width: 18px;
+    min-width: 18px;
+    background: var(--vumela-dark);
+    color: #adb5bd;
+    border: 0;
+    border-left: 1px solid #495057;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+    .sidebar-toggle:hover {
+        color: var(--vumela-cyan);
+        background: #343a40;
+    }
+
+.three-lines {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 22px;
+}
+
+    .three-lines span {
+        display: block;
+        width: 2px;
+        height: 18px;
+        border-radius: 2px;
+        background: currentColor;
+    }
+
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    background: var(--vumela-background);
+}
+
+.dashboard-container {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 30px 15px;
+}
+
+
+/* =========================================
+   DASHBOARD HEADER
+========================================= */
+
+.dashboard-header {
+    background: white;
+    border: 1px solid var(--vumela-border);
+    border-radius: 7px;
+    padding: 22px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+    .dashboard-header h3 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+.dashboard-count {
+    background: var(--vumela-cyan);
+    color: #073b4c;
+    border-radius: 6px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   DASHBOARD CARDS
+========================================= */
+
+.dashboard-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.05);
+    overflow: hidden;
+}
+
+.dashboard-card-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+    .dashboard-card-header h5 {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+.dashboard-card-body {
+    padding: 15px 20px 20px;
+}
+
+.reports-card {
+    margin-top: 25px;
+}
+
+.reports-header small {
+    display: block;
+    margin-top: 5px;
+    color: var(--vumela-muted);
+}
+
+
+/* =========================================
+   DASHBOARD TABLE
+========================================= */
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+    .dashboard-table thead {
+        background: #f8f9fa;
+    }
+
+    .dashboard-table th {
+        padding: 15px 10px;
+        font-weight: 800;
+        color: #171717;
+        border-bottom: 1px solid #ced4da;
+        white-space: nowrap;
+        font-size: 14px;
+    }
+
+    .dashboard-table td {
+        padding: 15px 10px;
+        border-bottom: 1px solid #e2e2e2;
+        vertical-align: middle;
+    }
+
+    .dashboard-table tbody tr:hover {
+        background: #f8fbfd;
+    }
+
+    .dashboard-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+
+/* =========================================
+   SYSTEM INFORMATION
+========================================= */
+
+.system-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 160px;
+}
+
+    .system-name strong {
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+.system-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    background: #212529;
+    color: var(--vumela-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 19px;
+}
+
+.report-icon {
+    background: #e8f1ff;
+    color: #0d6efd;
+}
+
+.department-label {
+    font-weight: 600;
+    color: #343a40;
+}
+
+.system-description {
+    color: #6c757d;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-online {
+    background: #198754;
+    color: white;
+}
+
+.status-local {
+    background: #ffc107;
+    color: #212529;
+}
+
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 1px solid #343a40;
+    border-radius: 5px;
+    background: white;
+    color: #212529;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all .2s ease;
+}
+
+    .action-button:hover {
+        background: #212529;
+        color: white;
+        border-color: #212529;
+    }
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.empty-state {
+    text-align: center;
+    padding: 55px 20px;
+    color: var(--vumela-muted);
+}
+
+    .empty-state i {
+        font-size: 42px;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h6 {
+        color: #212529;
+        font-weight: 700;
+    }
+
+    .empty-state p {
+        margin-bottom: 0;
+        font-size: 13px;
+    }
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.dashboard-footer {
+    background: white;
+    border-top: 1px solid var(--vumela-border);
+    padding: 13px 20px;
+    color: var(--vumela-muted);
+    font-size: 12px;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .footer-content a {
+        color: var(--vumela-muted);
+        text-decoration: none;
+    }
+
+        .footer-content a:hover {
+            color: var(--vumela-blue);
+        }
+
+
+/* =========================================
+   MOBILE NAVIGATION
+========================================= */
+
+.mobile-menu-button {
+    background: transparent;
+    border: 1px solid #6c757d;
+    color: white;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 22px;
+}
+
+    .mobile-menu-button:hover {
+        background: #343a40;
+        color: var(--vumela-cyan);
+    }
+
+.mobile-sidebar {
+    background: var(--vumela-dark);
+    color: white;
+    width: 285px !important;
+}
+
+    .mobile-sidebar .offcanvas-header {
+        border-bottom: 1px solid #495057;
+    }
+
+    .mobile-sidebar .offcanvas-body {
+        padding: 20px;
+    }
+
+.login-content {
+    flex: 1;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 991px) {
+
+    .sidebar-shell {
+        display: none !important;
+    }
+
+    .dashboard-container {
+        padding: 20px 12px;
+    }
+
+    .main-content {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .top-navbar {
+        padding: 0 10px;
+    }
+
+    .vumela-logo {
+        width: 115px;
+    }
+
+    .profile-button {
+        font-size: 13px;
+    }
+
+    .dashboard-header {
+        padding: 17px 14px;
+    }
+
+        .dashboard-header h3 {
+            font-size: 20px;
+        }
+
+    .dashboard-card-body {
+        padding: 10px;
+    }
+
+    .dashboard-table {
+        min-width: 850px;
+    }
+
+    .dashboard-card-header {
+        padding: 15px;
+    }
+
+    .reports-header {
+        align-items: flex-start;
+    }
+}
+
+
+@media (max-width: 576px) {
+
+    .profile-button {
+        gap: 5px;
+        padding: 5px;
+    }
+
+        .profile-button i {
+            font-size: 20px;
+        }
+
+    .dashboard-container {
+        padding: 12px 8px;
+    }
+
+    .dashboard-header {
+        align-items: flex-start;
+    }
+
+    .dashboard-count {
+        font-size: 11px;
+    }
+
+    .footer-content {
+        justify-content: center;
+    }
+}
